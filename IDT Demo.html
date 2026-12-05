@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Before You Leave — Smart College Reminder & Academic Notification System</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; padding: 16px; }
+    .app-shell {
+      width: 100%; max-width: 460px; background: var(--card); border-radius: 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12); overflow: hidden; display: flex; flex-direction: column;
+      border: 1px solid var(--border);
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; padding: 20px 20px 16px;
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.3px; }
+    .brand p { font-size: 0.78rem; opacity: 0.88; margin-top: 2px; }
+    .sim-btn {
+      background: var(--accent); color: #1e1b18; border: none; padding: 7px 12px; border-radius: 999px;
+      font-weight: 700; font-size: 0.75rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .sim-btn:hover { filter: brightness(1.05); }
+    .role-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,0.16);
+      padding: 4px; border-radius: 12px; gap: 4px;
+    }
+    .role-tab {
+      border: none; padding: 8px; border-radius: 9px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; background: transparent; color: rgba(255,255,255,0.85); transition: 0.2s;
+    }
+    .role-tab.active { background: #ffffff; color: var(--primary); }
+    main { padding: 18px; flex: 1; overflow-y: auto; }
+    .card {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 16px;
+    }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-title { font-size: 0.95rem; font-weight: 700; color: var(--primary); }
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: #dbeafe; color: var(--primary);
+    }
+    .day-pills { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .day-pill {
+      border: 1px solid var(--border); background: white; padding: 6px 11px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer; color: var(--muted);
+    }
+    .day-pill.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .time-row {
+      display: flex; justify-content: space-between; align-items: center; background: white;
+      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; font-size: 0.82rem;
+    }
+    .time-row input { border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; font-weight: 600; }
+    .progress-wrap { margin-bottom: 12px; }
+    .progress-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.25s; }
+    .progress-text { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    .checklist-item {
+      display: flex; align-items: center; justify-content: space-between; background: white;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .checklist-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
+    .checklist-left input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; }
+    .item-done { text-decoration: line-through; color: var(--muted); }
+    .del-btn { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1rem; padding: 0 4px; }
+    .del-btn:hover { color: var(--danger); }
+    .add-row { display: flex; gap: 8px; margin-top: 8px; }
+    .add-row input {
+      flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.85rem;
+    }
+    .add-row button {
+      background: var(--primary); color: white; border: none; padding: 0 14px; border-radius: 10px;
+      font-weight: 700; cursor: pointer;
+    }
+    .update-card {
+      background: white; border: 1px solid var(--border); border-left: 4px solid var(--primary-light);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+    .update-card.test { border-left-color: var(--danger); }
+    .update-card.assignment { border-left-color: var(--accent); }
+    .update-card.notes { border-left-color: var(--success); }
+    .update-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .tag {
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase; padding: 2px 8px; border-radius: 6px;
+      background: #eff6ff; color: #1d4ed8;
+    }
+    .update-card.test .tag { background: #fef2f2; color: #b91c1c; }
+    .update-card.assignment .tag { background: #fffbeb; color: #b45309; }
+    .update-card.notes .tag { background: #f0fdf4; color: #15803d; }
+    .update-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+    .update-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.4; margin-bottom: 8px; }
+    .update-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--muted); }
+    .pack-link-btn {
+      background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; padding: 4px 9px;
+      border-radius: 8px; font-weight: 700; font-size: 0.72rem; cursor: pointer;
+    }
+    .pack-link-btn:hover { background: #dbeafe; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.85rem; background: white;
+    }
+    .submit-btn {
+      width: 100%; background: var(--primary); color: white; border: none; padding: 11px; border-radius: 12px;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    }
+    footer {
+      text-align: center; padding: 12px; font-size: 0.74rem; color: var(--muted); border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: white; border-radius: 20px; max-width: 380px; width: 100%; padding: 20px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+    }
+    .modal h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--primary); }
+    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+    .missing-list { background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+    .missing-list li { color: #b91c1c; font-size: 0.84rem; font-weight: 600; margin-left: 16px; margin-bottom: 4px; }
+    .all-good { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 0.86rem; margin-bottom: 14px; }
+    .modal-close { width: 100%; padding: 10px; border: none; border-radius: 10px; background: var(--primary); color: white; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="top-bar">
+        <div class="brand">
+          <h1>Before You Leave</h1>
+          <p>Never Forget. Never Panic. Always Be Prepared.</p>
+        </div>
+        <button class="sim-btn" onclick="simulateReminder()">Simulate Alert</button>
+      </div>
+      <div class="role-tabs">
+        <button id="tab-student" class="role-tab active" onclick="switchRole('student')">Student View</button>
+        <button id="tab-teacher" class="role-tab" onclick="switchRole('teacher')">Teacher View</button>
+      </div>
+    </header>
+
+    <main id="student-view">
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Pre-Departure Checklist</span>
+          <button onclick="resetChecklist()" style="background:none;border:none;color:var(--primary-light);font-size:0.76rem;font-weight:700;cursor:pointer;">Reset All</button>
+        </div>
+
+        <div class="day-pills">
+          <button class="day-pill active" data-day="regular" onclick="selectDayType('regular')">Regular Day</button>
+          <button class="day-pill" data-day="lab" onclick="selectDayType('lab')">Lab Day</button>
+          <button class="day-pill" data-day="exam" onclick="selectDayType('exam')">Exam Day</button>
+        </div>
+
+        <div class="time-row">
+          <span>Daily Leave Reminder</span>
+          <input type="time" id="leave-time" value="08:00" onchange="saveState()" />
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+          <div class="progress-text">
+            <span id="progress-label">0 of 0 packed</span>
+            <span id="pending-label">0 pending</span>
+          </div>
+        </div>
+
+        <div id="checklist-container"></div>
+
+        <div class="add-row">
+          <input type="text" id="new-item-input" placeholder="Add essential item (e.g. Lab Record)..." onkeydown="if(event.key==='Enter') addItem()" />
+          <button onclick="addItem()">Add</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Academic Notifications</span>
+          <span class="badge" id="updates-count">0 Updates</span>
+        </div>
+        <div id="updates-container"></div>
+      </div>
+    </main>
+
+    <main id="teacher-view" style="display:none;">
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Post Class Notification</span>
+          <span class="badge">Faculty Portal</span>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="post-type">
+            <option value="test">Internal Test / Exam</option>
+            <option value="assignment">Assignment Deadline</option>
+            <option value="notes">Class Notes / Module</option>
+            <option value="module">Module & Lab Update</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="post-title" placeholder="e.g., IDT Lab Review & Prototype Demo" />
+        </div>
+        <div class="form-group">
+          <label>Details & Instructions</label>
+          <textarea id="post-desc" rows="3" placeholder="Share syllabus, submission details, or room number..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Required Carry-Item (Auto-linked to Student Checklist)</label>
+          <input type="text" id="post-item" placeholder="e.g., IDT Observation Book & Laptop" />
+        </div>
+        <div class="form-group">
+          <label>Reminder Timing</label>
+          <input type="text" id="post-time" value="Tomorrow, 07:30 AM" />
+        </div>
+        <button class="submit-btn" onclick="publishUpdate()">Publish to Student Feed</button>
+      </div>
+    </main>
+
+    <footer>
+      SVIT Innovation & Design Thinking Lab (1BMECA108P) • Smart Student Preparedness Prototype
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="alert-modal">
+    <div class="modal">
+      <h3 id="modal-heading">Before You Leave Check!</h3>
+      <p id="modal-subtext"></p>
+      <div id="modal-body"></div>
+      <button class="modal-close" onclick="closeModal()">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_DATA = {
+      dayType: 'regular',
+      leaveTime: '08:00',
+      checklists: {
+        regular: [
+          { id: 1, text: 'College ID Card & Lanyard', done: true },
+          { id: 2, text: 'Subject Notebooks & Pen Pouch', done: false },
+          { id: 3, text: 'Water Bottle & Bus Pass', done: false }
+        ],
+        lab: [
+          { id: 4, text: 'College ID Card', done: true },
+          { id: 5, text: 'Lab Observation & Record Book', done: false },
+          { id: 6, text: 'Scientific Calculator', done: false },
+          { id: 7, text: 'Lab Coat / Shoes', done: false }
+        ],
+        exam: [
+          { id: 8, text: 'Exam Hall Ticket (Printed)', done: false },
+          { id: 9, text: 'College ID Card', done: true },
+          { id: 10, text: 'Scientific Calculator (Non-Programmable)', done: false },
+          { id: 11, text: 'Blue/Black Pens & Geometry Box', done: false }
+        ]
+      },
+      updates: [
+        {
+          id: 101,
+          type: 'test',
+          title: 'Internal Assessment 2 — Engineering Mathematics',
+          desc: 'Covers Modules 3 & 4. Bring your Hall Ticket and Scientific Calculator.',
+          carryItem: 'Scientific Calculator & Hall Ticket',
+          time: 'Scheduled: 07:30 AM'
+        },
+        {
+          id: 102,
+          type: 'assignment',
+          title: 'IDT Lab Empathy & Field Visit Report',
+          desc: 'Submit signed stakeholder questionnaire sheet during lab hour.',
+          carryItem: 'Signed IDT Field Visit Sheet',
+          time: 'Due Tomorrow'
+        },
+        {
+          id: 103,
+          type: 'notes',
+          title: 'Module 4 Lecture Notes Uploaded',
+          desc: 'Updated PDF notes and solved numerical examples added to class portal.',
+          carryItem: '',
+          time: 'Posted 2h ago'
+        }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('byl_state_v1')) || DEFAULT_DATA;
+
+    function saveState() {
+      state.leaveTime = document.getElementById('leave-time').value;
+      localStorage.setItem('byl_state_v1', JSON.stringify(state));
+    }
+
+    function switchRole(role) {
+      document.getElementById('student-view').style.display = role === 'student' ? 'block' : 'none';
+      document.getElementById('teacher-view').style.display = role === 'teacher' ? 'block' : 'none';
+      document.getElementById('tab-student').classList.toggle('active', role === 'student');
+      document.getElementById('tab-teacher').classList.toggle('active', role === 'teacher');
+    }
+
+    function selectDayType(type) {
+      state.dayType = type;
+      document.querySelectorAll('.day-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.day === type);
+      });
+      saveState();
+      renderChecklist();
+    }
+
+    function toggleItem(id) {
+      const list = state.checklists[state.dayType];
+      const item = list.find(i => i.id === id);
+      if (item) item.done = !item.done;
+      saveState();
+      renderChecklist();
+    }
+
+    function deleteItem(id) {
+      state.checklists[state.dayType] = state.checklists[state.dayType].filter(i => i.id !== id);
+      saveState();
+      renderChecklist();
+    }
+
+    function addItem(customText) {
+      const input = document.getElementById('new-item-input');
+      const text = (customText || input.value).trim();
+      if (!text) return;
+      state.checklists[state.dayType].push({ id: Date.now(), text, done: false });
+      if (!customText) input.value = '';
+      saveState();
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      state.checklists[state.dayType].forEach(i => i.done = false);
+      saveState();
+      renderChecklist();
+    }
+
+    function renderChecklist() {
+      const list = state.checklists[state.dayType];
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = '';
+      list.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'checklist-item';
+        div.innerHTML = `
+          <label class="checklist-left">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleItem(${item.id})" />
+            <span class="${item.done ? 'item-done' : ''}">${item.text}</span>
+          </label>
+          <button class="del-btn" title="Remove" onclick="deleteItem(${item.id})">&times;</button>
+        `;
+        container.appendChild(div);
+      });
+
+      const doneCount = list.filter(i => i.done).length;
+      const total = list.length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('progress-label').textContent = `${doneCount} of ${total} packed (${pct}%)`;
+      document.getElementById('pending-label').textContent = `${total - doneCount} pending`;
+    }
+
+    function renderUpdates() {
+      const container = document.getElementById('updates-container');
+      document.getElementById('updates-count').textContent = `${state.updates.length} Updates`;
+      container.innerHTML = '';
+      state.updates.forEach(u => {
+        const card = document.createElement('div');
+        card.className = `update-card ${u.type}`;
+        card.innerHTML = `
+          <div class="update-top">
+            <span class="tag">${u.type}</span>
+            <span style="font-size:0.72rem;color:var(--muted);">${u.time}</span>
+          </div>
+          <div class="update-title">${u.title}</div>
+          <div class="update-desc">${u.desc}</div>
+          <div class="update-footer">
+            <span>${u.carryItem ? 'Carry: ' + u.carryItem : 'No physical item required'}</span>
+            ${u.carryItem ? `<button class="pack-link-btn" onclick="addItem('${u.carryItem.replace(/'/g, "\'")}')">+ Add to Bag</button>` : ''}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function publishUpdate() {
+      const type = document.getElementById('post-type').value;
+      const title = document.getElementById('post-title').value.trim();
+      const desc = document.getElementById('post-desc').value.trim();
+      const carryItem = document.getElementById('post-item').value.trim();
+      const time = document.getElementById('post-time').value.trim() || 'Just now';
+
+      if (!title || !desc) {
+        alert('Please enter both a title and details.');
+        return;
+      }
+
+      state.updates.unshift({ id: Date.now(), type, title, desc, carryItem, time });
+      saveState();
+      renderUpdates();
+
+      document.getElementById('post-title').value = '';
+      document.getElementById('post-desc').value = '';
+      document.getElementById('post-item').value = '';
+      switchRole('student');
+    }
+
+    function simulateReminder() {
+      const list = state.checklists[state.dayType];
+      const missing = list.filter(i => !i.done);
+      const timeVal = document.getElementById('leave-time').value;
+      const body = document.getElementById('modal-body');
+      document.getElementById('modal-subtext').textContent = `Smart Departure Check triggered for ${timeVal} (${state.dayType.toUpperCase()} schedule):`;
+
+      if (missing.length > 0) {
+        body.innerHTML = `
+          <div class="missing-list">
+            <div style="font-size:0.78rem;font-weight:700;color:#991b1b;margin-bottom:6px;">Wait! These items are still unpacked:</div>
+            <ul>${missing.map(m => `<li>${m.text}</li>`).join('')}</ul>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `<div class="all-good">All essentials for your ${state.dayType} schedule are packed. Have a great day at college!</div>`;
+      }
+      document.getElementById('alert-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('alert-modal').classList.remove('open');
+    }
+
+    document.getElementById('leave-time').value = state.leaveTime;
+    selectDayType(state.dayType);
+    renderUpdates();
+  </script>
+</body>
+</html>
